@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#09111d" />
+  <meta name="description" content="一笔连接星点，点亮整片夜空。100 张原创星图，离线也能玩的益智游戏。" />
+  <title>一笔点亮</title>
+  <link rel="stylesheet" href="src/style.css" />
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <main class="app-shell" id="app">
+    <header class="topbar">
+      <button class="icon-button" id="backButton" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="brand" id="brand"><span class="brand-mark">✦</span><span id="brandText">一笔点亮</span></div>
+      <button class="icon-button" id="settingsButton" aria-label="设置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5"/></svg></button>
+    </header>
+
+    <section class="screen menu-screen" id="menuScreen">
+      <div class="menu-copy">
+        <div class="eyebrow">A LITTLE LIGHT IN THE DARK</div>
+        <h1>把星星<br /><em>连成光。</em></h1>
+        <p class="intro">一笔经过每颗星点，不回头，也不重复。<br />五片夜空，一百张星图，慢慢点亮。</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 320 170" id="heroSvg">
+          <defs>
+            <linearGradient id="heroGrad" x1="0" x2="1"><stop offset="0" stop-color="#8ae9e1"/><stop offset="1" stop-color="#b6a8ff"/></linearGradient>
+            <filter id="heroGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+          </defs>
+          <polyline class="hero-trace-glow" points="40,120 92,58 150,92 205,40 262,78 230,140 150,92" />
+          <polyline class="hero-trace" points="40,120 92,58 150,92 205,40 262,78 230,140 150,92" />
+          <g class="hero-stars"><circle cx="40" cy="120" r="5"/><circle cx="92" cy="58" r="4"/><circle cx="150" cy="92" r="6"/><circle cx="205" cy="40" r="4"/><circle cx="262" cy="78" r="5"/><circle cx="230" cy="140" r="4"/></g>
+        </svg>
+      </div>
+      <div class="menu-actions">
+        <div class="stat-row">
+          <div class="stat"><b id="statStars">0</b><small>星光</small></div>
+          <div class="stat"><b id="statCleared">0</b><small>已点亮</small></div>
+          <div class="stat"><b id="statHints">3</b><small>提示</small></div>
+        </div>
+        <button class="primary-button" id="playButton"><span id="playLabel">开始旅程</span><span class="play-sub" id="playSub">星图 01</span></button>
+        <button class="ghost-button" id="levelsButton">选择星图</button>
+        <div class="menu-foot"><span>v1.1 · 离线 · 无广告</span><button class="text-button" id="privacyButton">隐私说明</button></div>
+      </div>
+    </section>
+
+    <section class="screen level-screen hidden" id="levelScreen">
+      <div class="chapter-tabs" id="chapterTabs" role="tablist"></div>
+      <div class="chapter-head">
+        <div><div class="eyebrow" id="chapterEn">FIRST LIGHT</div><h2 id="chapterName">初光</h2><p class="subcopy" id="chapterDesc"></p></div>
+        <div class="chapter-stars"><span id="chapterStars">0</span><small>/ 60 ★</small></div>
+      </div>
+      <div class="chapter-bar"><span id="chapterBar"></span></div>
+      <div class="level-grid" id="levelGrid"></div>
+    </section>
+
+    <section class="screen game-screen hidden" id="gameScreen">
+      <div class="game-side">
+        <div class="game-heading">
+          <div class="title-block"><div class="eyebrow" id="chapterLabel">初光 · 01</div><h2 id="levelTitle">天枢</h2></div>
+          <div class="pills"><div class="pill" id="timerPill"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span id="timer">0:00</span></div></div>
+        </div>
+        <div class="progress-track"><span id="progressBar"></span></div>
+        <p class="instruction" id="instruction"></p>
+      </div>
+      <div class="board-wrap" id="boardWrap"><svg id="board" role="img" aria-label="星点连线棋盘"></svg></div>
+      <div class="game-side game-bottom">
+        <div class="game-controls">
+          <button class="soft-button" id="resetButton"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>重来</span></button>
+          <button class="soft-button" id="undoButton"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>撤销</span></button>
+          <button class="soft-button hint-button" id="hintButton"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span>提示</span><b class="badge" id="hintBadge">3</b></button>
+        </div>
+        <div class="level-nav"><button id="prevLevel" aria-label="上一关">‹ 上一关</button><span id="levelCounter">01 / 100</span><button id="nextLevel" aria-label="下一关">下一关 ›</button></div>
+      </div>
+    </section>
+
+    <div class="modal-backdrop hidden" id="winModal">
+      <div class="win-card">
+        <div class="win-stars" id="winStars"><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+        <div class="eyebrow" id="winEyebrow">CONSTELLATION COMPLETE</div>
+        <h2 id="winTitle">夜空亮了。</h2>
+        <div class="win-stats"><div><b id="winTime">0:00</b><small>用时</small></div><div><b id="winHints">0</b><small>提示</small></div><div><b id="winBest">—</b><small>最佳</small></div></div>
+        <p class="win-reward" id="winReward"></p>
+        <div class="win-actions"><button class="soft-button" id="replayButton">再走一次</button><button class="soft-button" id="mapButton">星图</button><button class="primary-button" id="continueButton"><span>下一片星空</span><span>→</span></button></div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="introModal">
+      <div class="win-card intro-card">
+        <div class="eyebrow">NEW CONSTELLATION RULE</div>
+        <h2 id="introTitle">一笔点亮</h2>
+        <div class="intro-demo" id="introDemo"></div>
+        <ul class="intro-lines" id="introLines"></ul>
+        <button class="primary-button" id="introOk"><span>明白了</span><span>→</span></button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="settingsModal">
+      <div class="win-card settings-card">
+        <div class="eyebrow">SETTINGS</div>
+        <h2>设置</h2>
+        <div class="toggle-list">
+          <button class="toggle" data-key="sfx"><span>音效</span><i></i></button>
+          <button class="toggle" data-key="music"><span>背景音乐</span><i></i></button>
+          <button class="toggle" data-key="vibrate"><span>触感震动</span><i></i></button>
+        </div>
+        <div class="settings-links"><button class="text-button" id="settingsPrivacy">隐私说明</button><button class="text-button danger" id="resetProgress">重置进度</button></div>
+        <button class="primary-button" id="closeSettings"><span>完成</span><span>✓</span></button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="confirmModal">
+      <div class="win-card">
+        <div class="eyebrow">RESET</div>
+        <h2>清空所有进度？</h2>
+        <p>已点亮的星图、星级和剩余提示都会被清除，且无法恢复。</p>
+        <div class="win-actions two"><button class="soft-button" id="confirmNo">再想想</button><button class="primary-button danger-fill" id="confirmYes"><span>清空</span><span>×</span></button></div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="privacyModal">
+      <div class="win-card privacy-card">
+        <div class="eyebrow">隐私与本地存档</div>
+        <h2>你的星图，只留在本机。</h2>
+        <p>当前版本不联网、不创建账号、不展示广告，也不含付费功能。关卡进度与设置只保存在这台设备的本地存储中，不会发送给开发者或第三方。卸载应用或清除应用数据后，本地进度可能丢失。</p>
+        <button class="primary-button" id="closePrivacy"><span>我知道了</span><span>✓</span></button>
+      </div>
+    </div>
+    <div class="toast" id="toast" aria-live="polite"></div>
+  </main>
+  <script src="src/core.js"></script>
+  <script src="src/sfx.js"></script>
+  <script src="src/levels.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>
