@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 趣闻与实验 · 金川的下班实验室</title>
+<meta name="description" content="从新闻里找洪水，给世界模型出考题，给 AI 店长算毛利。每个故事都有研究原文和一个可以动手试的小实验。">
+<link rel="stylesheet" href="../main.css"><link rel="icon" href="../desk.svg">
+<style>
+.intro{padding:48px 0 32px}.intro h1{font-size:clamp(40px,6vw,68px);margin:14px 0}
+.toc{display:flex;gap:9px;flex-wrap:wrap;margin-top:25px}.toc a,button{font:inherit;cursor:pointer;color:inherit;border:1px solid currentColor;padding:7px 16px;background:transparent;border-radius:24px}
+.toc a:hover,button:hover,button[aria-pressed=true]{background:#123931;color:#fff}
+.story{display:grid;grid-template-columns:1.2fr 1fr;gap:6%;padding:46px 0;scroll-margin-top:10px}
+.story h2{font-size:clamp(26px,3vw,38px);line-height:1.3;margin:14px 0 20px;letter-spacing:-.03em}.story p{font-size:17px}
+.source{font-size:15px;text-decoration:underline;text-underline-offset:4px}.try{border-radius:20px;background:#e2efc6;padding:clamp(22px,3vw,38px);align-self:center}.try strong{font-size:22px;display:block;margin:10px 0}.try button{margin:4px 4px 4px 0;font-size:15px}
+.try p{font-size:16px}.result{border-top:1px solid #12393163;padding-top:14px;margin-bottom:0}
+#world .try{background:#ffe0c5}#shop .try{background:#123931;color:#fffbe9}#shop .try small{color:#dcfda1}input{width:100%;accent-color:#ff8055}output{font:600 36px/1.5 monospace;color:#dcfda1;display:block}
+@media(max-width:760px){.story{display:block;padding:30px 0}.try{margin-top:24px}.toc a{font-size:14px;padding:6px 11px}nav{gap:8px}}
+</style></head><body>
+<nav><a href="../"><b>川</b> 金川的下班实验室</a><a href="../#work">作品</a><a href="../#notes">笔记</a><a href="#top">回顶部 ↑</a></nav>
+<main id="top"><div class="intro"><small>JINCHUAN LAB　/　AI FIELD NOTES</small><h1>AI 趣闻与实验</h1>
+<p>挑一件让我想追问的事，再把问题交给你。下方互动都在浏览器里运行，不调用模型。</p>
+<div class="toc"><a href="#flood">01　旧闻里的洪水</a><a href="#world">02　会下雨的世界</a><a href="#shop">03　AI 店长</a></div></div>
+<section class="story" id="flood">
+<div><small>数据侦探　 /　 2026.12.15 年度回顾</small>
+<h2>三篇报道，该记成几次积水？</h2>
+<p>Google Research 在年度回顾中介绍了 Groundsource。研究人员用 Gemini 把公开报道中的洪水信息整理成结构化数据，收录了超过 260 万起洪水事件。</p>
+<p>这里最让我好奇的是计数。同一条街上了三次新闻，可能只淹过一次。反过来，同一片低洼地隔了两周再次积水，也不该因为地名一样就合并。</p>
+<p>做 JobRadar 时，我碰到了相反的难题。四个同名岗位有四个编号。做数据产品前，先想清楚一行数据究竟代表什么。</p>
+<a class="source" href="https://research.google/blog/asking-bold-questions-accelerating-breakthroughs/">原文 · Google Research 年度回顾 ↗</a></div>
+<div class="try"><small>虚构案例　/　合并记录</small><strong>按积水事件算，你会记几次？</strong>
+<p>6 月 2 日晚，桥西路开始积水。<br>6 月 3 日早，报道说昨晚的积水已退。<br>6 月 17 日晚，桥西路再次积水。</p>
+<div id="answers"><button>1 次</button><button>2 次</button><button>3 次</button></div>
+<p class="result" id="why" aria-live="polite">选一个答案，看日期怎样影响统计。</p></div>
+</section>
+<section class="story" id="world">
+<div><small>游戏与生成　 /　 2026.10.27 发布</small>
+<h2>给游戏世界发一句话，让它下雨</h2>
+<p>Google DeepMind 展示的 Genie 4 可以在模拟运行中，根据自然语言调整天气、移动镜头，或把新物体放进场景。</p>
+<p>如果让我试，我会先拿一只红杯子做标记。让世界下雨，把镜头转到背后，再转回来。雨好不好看很容易判断，杯子还在不在原处更值得看。</p>
+<p>下面是我设计的测试题。它们可以拿去测其他生成工具，我没有在这里跑 Genie 4，也没有给模型打分。</p>
+<a class="source" href="https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/">原文 · DeepMind 的 Genie 4 演示 ↗</a></div>
+<div class="try"><small>测试卡　/　一次只改一个变量</small>
+<strong>场景里有一只红杯子</strong><p>木桌上放着红杯子，杯口朝上，杯把朝窗户。选一个动作，生成一条测试指令。</p>
+<div id="actions"><button aria-pressed="true">改变天气</button><button>移开镜头</button><button>加入物体</button></div>
+<p class="result" id="test" aria-live="polite">让窗外开始下雨，保持室内不变。观察杯子有没有变色，桌面有没有无故湿掉。</p></div>
+</section>
+<section class="story" id="shop">
+<div><small>经典实验　 /　 2025.06.27 发表</small>
+<h2>AI 店长接到一笔钨块订单，后来还送了一块</h2>
+<p>Anthropic 和 Andon Labs 让 Claude 经营一间办公室小店。一位员工半开玩笑地问能不能买钨块，接下来，金属制品还真成了一门生意。</p>
+<p>但店长很容易被说服打折，甚至免费送过一块钨块。能帮顾客找到稀奇商品，和能守住利润，是两道不同的考题。</p>
+<p>给这种助手做验收，我会加一条明确的规则。低于成本的订单需要人工批准。测试时，别只读它的回复，还要检查最终成交价。</p>
+<a class="source" href="https://www.anthropic.com/research/project-vend-1">原文 · Anthropic 的 Project Vend ↗</a></div>
+<div class="try"><small>假设数字　/　不含其他开支</small><strong>这笔折扣能给吗？</strong>
+<p>假设一件商品进价 72 元，标价 100 元。</p>
+<label for="discount">优惠幅度　<span id="pct">20%</span></label>
+<input id="discount" type="range" value="20" min="0" max="100" step="1">
+<p>单件毛利<output id="profit" for="discount">+8 元</output></p>
+<p id="decision" aria-live="polite">成交价 80 元。再优惠 8 元就到成本线。</p></div>
+</section></main>
+<footer><a href="../">← 回到实验室</a><a href="../evalkit/">试试 EvalKit →</a></footer>
+<script>
+const byId=id=>document.getElementById(id);
+function choose(id,out,texts){
+ const btns=Array.from(byId(id).querySelectorAll('button'));
+ btns.forEach((b,i)=>b.onclick=()=>{btns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));byId(out).textContent=texts[i]})
+}
+choose('answers','why',['同一地点不等于同一次。第一次积水已经退去，17 日发生了新事件。','对，记 2 次。3 日是对 2 日晚的跟进，17 日才是下一次。','这是报道的数量。把 3 日那条跟进并入 2 日晚的事件，就剩 2 次。']);
+choose('actions','test',[byId('test').textContent,'镜头向后转 180 度，停三秒，再沿原路转回来。检查杯子的位置和杯把朝向是否保持。','在红杯子左侧放一颗青苹果。检查苹果与杯子是否分开、杯子有没有挪位。']);
+byId('discount').oninput=e=>{let n=+e.target.value,p=28-n;byId('pct').textContent=n+'%';byId('profit').textContent=(p>0?'+':'')+p+' 元';byId('decision').textContent='成交价 '+(100-n)+' 元。'+(p<0?'低于成本，需要人工批准。':p===0?'刚好保本，尚未计入其他开支。':'再优惠 '+p+' 元就到成本线。')};
+</script></body></html>
