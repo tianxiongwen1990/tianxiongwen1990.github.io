@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI 趣闻与实验 · 金川的下班实验室</title>
-<meta name="description" content="从新闻里找洪水，给世界模型出考题，给 AI 店长算毛利。每个故事都有研究原文和一个可以动手试的小实验。">
+<meta name="description" content="听听水下世界，从新闻里找洪水，给世界模型出考题，给 AI 店长算毛利。每个故事都有研究原文和一个可以动手试的小实验。">
 <link rel="stylesheet" href="../main.css"><link rel="icon" href="../desk.svg">
 <style>
 .intro{padding:48px 0 32px}.intro h1{font-size:clamp(40px,6vw,68px);margin:14px 0}
@@ -17,7 +17,22 @@
 <nav><a href="../"><b>川</b> 金川的下班实验室</a><a href="../#work">作品</a><a href="../#notes">笔记</a><a href="#top">回顶部 ↑</a></nav>
 <main id="top"><div class="intro"><small>JINCHUAN LAB　/　AI FIELD NOTES</small><h1>AI 趣闻与实验</h1>
 <p>挑一件让我想追问的事，再把问题交给你。下方互动都在浏览器里运行，不调用模型。</p>
-<div class="toc"><a href="#flood">01　旧闻里的洪水</a><a href="#world">02　会下雨的世界</a><a href="#shop">03　AI 店长</a></div></div>
+<div class="toc"><a href="#waterline">04　耳朵潜入水下</a><a href="#flood">01　旧闻里的洪水</a><a href="#world">02　会下雨的世界</a><a href="#shop">03　AI 店长</a></div></div>
+<section class="story" id="waterline">
+<div><small>声音设计　/　2026.12.29 原文 · 12.30 实验</small>
+<h2>耳朵沉下 8 厘米，泳池听起来就变了</h2>
+<p>做小游戏时，我常先想画面怎么变。读完 OpenAI 开发者博客里的 Afterlight 案例，我想试试关掉画面，只靠声音，能不能听出自己潜入了水里。</p>
+<p>案例中，Astra 为水面和水下分别准备了音轨。引擎跟踪耳朵相对水面的位置，在约 8 厘米的范围内让一条音轨渐弱、另一条渐强，并用低通滤波器压低房间里的高频声。</p>
+<p>这里把问题拆小一点。点播放，先听原声，再拖动滑块。留意沙沙声里最尖的那层何时消失。给游戏做场景切换时，可以先试这种渐变，再决定要不要另做一套音效。</p>
+<a class="source" href="https://developers.openai.com/blog/how-to-make-your-3d-worlds-sound-better">原文 · OpenAI Developers 的 3D 声音设计案例 ↗</a></div>
+<div class="try"><small>浏览器小实验　/　建议从低音量开始</small>
+<strong>只改高频，听起来像潜水吗？</strong>
+<p>用同一段合成噪声演示低通滤波。没有使用原作录音或 AI 生成音轨，深度与频率的对应关系仅为演示。</p>
+<label for="depth">模拟下潜 <span id="cm">0</span> 厘米</label>
+<input style="width:100%" type="range" min="0" max="8" step="0.5" value="0" id="depth">
+<p>截止频率 <span id="hz">8000</span> Hz</p>
+<button id="listen">播放 12 秒</button><button id="surface">回到水面</button>
+<div aria-live="polite" id="hint"></div></div></section>
 <section class="story" id="flood">
 <div><small>数据侦探　 /　 2026.12.15 年度回顾</small>
 <h2>三篇报道，该记成几次积水？</h2>
@@ -59,6 +74,29 @@
 <footer><a href="../">← 回到实验室</a><a href="../evalkit/">试试 EvalKit →</a></footer>
 <script>
 const byId=id=>document.getElementById(id);
+let ctx,low,noise;
+function tune(){
+ const depth=Number(byId('depth').value),hz=Math.round(8000*Math.pow(0.05,depth/8));
+ byId('cm').textContent=depth;byId('hz').textContent=hz;
+ if(low)low.frequency.setTargetAtTime(hz,ctx.currentTime,.04)
+}
+byId('depth').oninput=tune;
+byId('surface').onclick=()=>{byId('depth').value=0;tune()};
+function off(){if(noise){noise.onended=null;noise.stop();noise.disconnect();noise=null;low=null}byId('listen').textContent='播放 12 秒'}
+byId('listen').onclick=async()=>{
+ if(noise){off();return}
+ try{
+ ctx=ctx||new AudioContext();await ctx.resume();if(noise)return;
+ const buf=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),samples=buf.getChannelData(0);
+ for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+ noise=ctx.createBufferSource();noise.buffer=buf;noise.loop=true;
+ low=ctx.createBiquadFilter();low.type='lowpass';low.frequency.value=Number(byId('hz').textContent);
+ const vol=ctx.createGain(),now=ctx.currentTime;
+ vol.gain.setValueAtTime(0,now);vol.gain.linearRampToValueAtTime(.055,now+.08);vol.gain.setValueAtTime(.055,now+11.8);vol.gain.linearRampToValueAtTime(0,now+12);
+ noise.connect(low).connect(vol).connect(ctx.destination);noise.onended=off;noise.start(now);noise.stop(now+12);byId('listen').textContent='停止播放'
+ }catch(err){byId('hint').textContent='当前浏览器无法播放，请换用支持 Web Audio 的浏览器。'}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)off()});
 function choose(id,out,texts){
  const btns=Array.from(byId(id).querySelectorAll('button'));
  btns.forEach((b,i)=>b.onclick=()=>{btns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));byId(out).textContent=texts[i]})
