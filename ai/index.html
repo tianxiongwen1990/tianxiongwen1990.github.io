@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI 趣闻与实验 · 金川的下班实验室</title>
-<meta name="description" content="听听水下世界，从新闻里找洪水，给世界模型出考题，给 AI 店长算毛利。每个故事都有研究原文和一个可以动手试的小实验。">
+<meta name="description" content="分辨搜索失败和零结果，听听水下世界，从新闻里找洪水，给世界模型出考题，给 AI 店长算毛利。每个故事都有研究原文和一个可以动手试的小实验。">
 <link rel="stylesheet" href="../main.css"><link rel="icon" href="../desk.svg">
 <style>
 .intro{padding:48px 0 32px}.intro h1{font-size:clamp(40px,6vw,68px);margin:14px 0}
@@ -17,7 +17,18 @@
 <nav><a href="../"><b>川</b> 金川的下班实验室</a><a href="../#work">作品</a><a href="../#notes">笔记</a><a href="#top">回顶部 ↑</a></nav>
 <main id="top"><div class="intro"><small>JINCHUAN LAB　/　AI FIELD NOTES</small><h1>AI 趣闻与实验</h1>
 <p>挑一件让我想追问的事，再把问题交给你。下方互动都在浏览器里运行，不调用模型。</p>
-<div class="toc"><a href="#waterline">04　耳朵潜入水下</a><a href="#flood">01　旧闻里的洪水</a><a href="#world">02　会下雨的世界</a><a href="#shop">03　AI 店长</a></div></div>
+<div class="toc"><a href="#empty">05　查不到的岗位</a><a href="#waterline">04　耳朵潜入水下</a><a href="#flood">01　旧闻里的洪水</a><a href="#world">02　会下雨的世界</a><a href="#shop">03　AI 店长</a></div></div>
+<section class="story" id="empty">
+<div><small>Agent 实验　/　2026.12.31 实测 · 12.27 教程回顾</small>
+<h2>AI 说上海没岗位，它到底查了什么？</h2>
+<p>今天更新 JobRadar，Intel 列表筛出 20 条，NVIDIA 有 22 条。两家各核对了 4 个详情页，下一次请求都收到了 429。要是助手说“上海只剩 8 个岗位”，它就把这次能查到的范围当成了整个市场。</p>
+<p>OpenAI Cookbook 里有个类似的例子。用户问有没有延迟的订单，助手自己猜了空运。空运列表为空，地面运输的订单却还没查。关键在于，筛选条件是谁加的？</p>
+<p>我给<a href="../jobradar/">岗位页</a>补了一条提示。试试搜索一个不存在的编号，再勾选薪资达标，看看哪些条件会让岗位消失。下次让 AI 帮忙搜工作，可以追问：“你查了哪些公司？哪些没查完？哪些条件是你猜的？”</p>
+<a class="source" href="https://developers.openai.com/cookbook/examples/agents_sdk/tool_recovery/readme">原文 · OpenAI Cookbook 工具超时与空结果 ↗</a></div>
+<div class="try"><small>虚构场景　/　点选三种查询</small><strong>同样是空白页，该怎么回答？</strong>
+<p>一份虚构的上海清单只有两个岗位，标题分别是 AI Engineer 和 ML Engineer。</p>
+<div id="filters"><button aria-pressed="true">用户只要主管岗</button><button>助手猜了主管岗</button><button>官网限流</button></div>
+<p class="result" id="reply" aria-live="polite">保留用户的要求。这两条标题里都没有主管岗，不能据此断言全上海都没有。</p></div></section>
 <section class="story" id="waterline">
 <div><small>声音设计　/　2026.12.29 原文 · 12.30 实验</small>
 <h2>耳朵沉下 8 厘米，泳池听起来就变了</h2>
@@ -101,6 +112,7 @@ function choose(id,out,texts){
  const btns=Array.from(byId(id).querySelectorAll('button'));
  btns.forEach((b,i)=>b.onclick=()=>{btns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));byId(out).textContent=texts[i]})
 }
+choose('filters','reply',[byId('reply').textContent,'撤掉助手自行添加的条件。清单恢复 2 条，交给用户判断是否合适。','这次没有完成查询。保留上次记录和日期，等网站允许后再核实。不要把结果写成 0。']);
 choose('answers','why',['同一地点不等于同一次。第一次积水已经退去，17 日发生了新事件。','对，记 2 次。3 日是对 2 日晚的跟进，17 日才是下一次。','这是报道的数量。把 3 日那条跟进并入 2 日晚的事件，就剩 2 次。']);
 choose('actions','test',[byId('test').textContent,'镜头向后转 180 度，停三秒，再沿原路转回来。检查杯子的位置和杯把朝向是否保持。','在红杯子左侧放一颗青苹果。检查苹果与杯子是否分开、杯子有没有挪位。']);
 byId('discount').oninput=e=>{let n=+e.target.value,p=28-n;byId('pct').textContent=n+'%';byId('profit').textContent=(p>0?'+':'')+p+' 元';byId('decision').textContent='成交价 '+(100-n)+' 元。'+(p<0?'低于成本，需要人工批准。':p===0?'刚好保本，尚未计入其他开支。':'再优惠 '+p+' 元就到成本线。')};
