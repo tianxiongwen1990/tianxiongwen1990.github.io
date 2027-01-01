@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI 趣闻与实验 · 金川的下班实验室</title>
-<meta name="description" content="分辨搜索失败和零结果，听听水下世界，从新闻里找洪水，给世界模型出考题，给 AI 店长算毛利。每个故事都有研究原文和一个可以动手试的小实验。">
+<meta name="description" content="画一颗五角星，分辨搜索失败和零结果，听听水下世界，从新闻里找洪水，给世界模型出考题，给 AI 店长算毛利。每个故事都有研究原文和一个可以动手试的小实验。">
 <link rel="stylesheet" href="../main.css"><link rel="icon" href="../desk.svg">
 <style>
 .intro{padding:48px 0 32px}.intro h1{font-size:clamp(40px,6vw,68px);margin:14px 0}
@@ -17,7 +17,25 @@
 <nav><a href="../"><b>川</b> 金川的下班实验室</a><a href="../#work">作品</a><a href="../#notes">笔记</a><a href="#top">回顶部 ↑</a></nav>
 <main id="top"><div class="intro"><small>JINCHUAN LAB　/　AI FIELD NOTES</small><h1>AI 趣闻与实验</h1>
 <p>挑一件让我想追问的事，再把问题交给你。下方互动都在浏览器里运行，不调用模型。</p>
-<div class="toc"><a href="#empty">05　查不到的岗位</a><a href="#waterline">04　耳朵潜入水下</a><a href="#flood">01　旧闻里的洪水</a><a href="#world">02　会下雨的世界</a><a href="#shop">03　AI 店长</a></div></div>
+<div class="toc"><a href="#sketch">06　星星从哪起笔</a><a href="#empty">05　查不到的岗位</a><a href="#waterline">04　耳朵潜入水下</a><a href="#flood">01　旧闻里的洪水</a><a href="#world">02　会下雨的世界</a><a href="#shop">03　AI 店长</a></div></div>
+<section class="story" id="sketch">
+<div><small>经典回顾　/　2017.12.08 原文 · 2027.01.01 互动实验</small>
+<h2>同一颗五角星，为什么有 10 种画法？</h2>
+<p>伸出手指，在空中一笔画一颗五角星。你从顶尖往左下划，还是先画中间那条横线？</p>
+<p>Google 的 Quick, Draw! 让神经网络猜玩家正在画什么。2017 年，团队把玩家画的星星叠在一起，展示了不同的画法。看到这里，我想起了自己的小游戏<a href="../stars/">《一笔点亮》</a>。如果只存通关截图，能还原玩家的第一步吗？</p>
+<p>我把规则缩小到五个固定尖角，交叉处不转弯，每条线只走一次，最后回到起点。挑一个起点有 5 种选择，再选一个方向，就有 5 × 2 = 10 条路线。试着只看第一段，再把两幅图画完。</p>
+<p>这给我一个做 AI 提示的小思路。想让助手判断玩家在哪一步走偏，可以把点过的星点按顺序交给它。只给最终截图，这十条路线看起来都一样。</p>
+<a class="source" href="https://blog.google/innovation-and-ai/products/quick-draw-one-billion-drawings-around-world/">Google 原文 · 十亿幅涂鸦里的共同点 ↗</a></div>
+<div class="try" style="background:#153d36;color:#fff9e6"><small style="color:#dfff9e">原创路径演示　/　不使用玩家数据</small>
+<strong>换个起点，结局会变吗？</strong>
+<svg viewBox="0 0 360 178" style="display:block;width:100%" role="img" aria-label="两幅五角星绘制过程对比">
+<defs><g id="pins" fill="#f7ad77"><circle cx="90" cy="16" r="5"/><circle cx="159" cy="66" r="5"/><circle cx="133" cy="147" r="5"/><circle cx="47" cy="147" r="5"/><circle cx="21" cy="66" r="5"/></g></defs>
+<g fill="none" stroke="#dcfda1" stroke-width="4" stroke-linejoin="round"><polyline id="fixedPath"/><polyline id="altPath" transform="translate(180 0)"/></g>
+<use href="#pins"/><use href="#pins" x="180"/></svg>
+<label for="step">绘制进度　<span id="segments"></span> / 5 段</label>
+<input type="range" id="step" min="1" max="5" value="1">
+<button id="shift">换起点</button><button id="reverse">反向画</button><button id="finish">画完</button>
+<p class="result" id="route" aria-live="polite"></p></div></section>
 <section class="story" id="empty">
 <div><small>Agent 实验　/　2026.12.31 实测 · 12.27 教程回顾</small>
 <h2>AI 说上海没岗位，它到底查了什么？</h2>
@@ -85,6 +103,24 @@
 <footer><a href="../">← 回到实验室</a><a href="../evalkit/">试试 EvalKit →</a></footer>
 <script>
 const byId=id=>document.getElementById(id);
+{
+ const points=['90,16','159,66','133,147','47,147','21,66'];
+ let start=4,dir=2;
+ function redraw(){
+  const count=Number(byId('step').value);
+  const line=(at,delta)=>Array.from({length:count+1},(_,i)=>points[(at+i*delta+10)%5]).join(' ');
+  byId('fixedPath').setAttribute('points',line(0,2));
+  byId('altPath').setAttribute('points',line(start,dir));
+  byId('segments').textContent=count;
+  byId('finish').textContent=count===5?'看第一段':'画完';
+  byId('route').textContent='左图固定。右图从'+['顶端','右上','右下','左下','左上'][start]+'出发，'+(dir===2?'顺':'逆')+'时针隔点连线。'+(count===5?'两幅成图完全重合。':'');
+ }
+ byId('step').oninput=redraw;
+ byId('shift').onclick=()=>{start=(start+1)%5;byId('step').value=1;redraw()};
+ byId('reverse').onclick=()=>{dir=-dir;byId('step').value=1;redraw()};
+ byId('finish').onclick=()=>{byId('step').value=byId('step').value==='5'?1:5;redraw()};
+ redraw();
+}
 let ctx,low,noise;
 function tune(){
  const depth=Number(byId('depth').value),hz=Math.round(8000*Math.pow(0.05,depth/8));
